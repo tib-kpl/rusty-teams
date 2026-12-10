@@ -1,4 +1,4 @@
-"""Tags main as a nightly pre-release and starts build.yml for it (.github/workflows/nightly.yml).
+"""Tags main as a nightly pre-release and starts build.yml for it (.github/workflows/prerelease.yml).
 
 Tag: v<next minor>.0-nightly.<UTC yyyymmddhhmm>. It sorts above the last release and below the next
 one (release_feed.rs), so a nightly install moves on to the next release on its own. Only a build

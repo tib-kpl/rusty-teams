@@ -1,7 +1,7 @@
 # Pre-release of main (.github/scripts/nightly.py), on every push to main and once a night as a safety net:
 # tags v<next minor>.0-nightly.<UTC yyyymmddhhmm> and dispatches build.yml for that tag, which publishes it
 # as a pre-release. Skips when HEAD is already tagged and keeps the newest 30 nightlies.
-name: Nightly
+name: Pre-release
 
 on:
   push:

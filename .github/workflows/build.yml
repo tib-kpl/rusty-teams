@@ -5,9 +5,9 @@
 name: Build
 
 # Builds run for tags (the release assets); pushes are tested in test.yml.
-# Every push to main gets a nightly tag (nightly.yml), so every commit ends up as a pre-release.
+# Every push to main gets a nightly tag (prerelease.yml), so every commit ends up as a pre-release.
 # A `v*` tag also publishes a GitHub release; a tag with `-` (v0.2.0-rc.1) is a pre-release.
-# nightly.yml starts it with workflow_dispatch on a nightly tag.
+# prerelease.yml starts it with workflow_dispatch on a nightly tag.
 on:
   push:
     tags: ['*']
