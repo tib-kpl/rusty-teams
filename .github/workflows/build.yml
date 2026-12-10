@@ -199,7 +199,7 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-15
+            runner: macos-14
             target: aarch64-apple-darwin
           # Built natively on an Intel runner: libwebrtc and the ObjC code do not cross-compile.
           - arch: x86_64
