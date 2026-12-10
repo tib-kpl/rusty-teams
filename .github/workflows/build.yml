@@ -224,7 +224,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: teams-macos-${{ matrix.arch }}
-          path: target/${{ matrix.target }}/release/teams-macos.zip
+          path: |
+            target/${{ matrix.target }}/release/teams-macos.zip
+            target/${{ matrix.target }}/release/teams-macos.dmg
           if-no-files-found: error
 
   release:
@@ -313,6 +315,8 @@ jobs:
           take dist/teams-windows-arm64/teams.exe "release/rusty-teams-$ver-windows-arm64.exe" "windows-arm64"
           take dist/teams-macos-arm64/teams-macos.zip "release/rusty-teams-$ver-macos-arm64.zip" "macos-arm64"
           take dist/teams-macos-x86_64/teams-macos.zip "release/rusty-teams-$ver-macos-x86_64.zip" "macos-x86_64"
+          take dist/teams-macos-arm64/teams-macos.dmg "release/rusty-teams-$ver-macos-arm64.dmg" "macos-arm64-dmg"
+          take dist/teams-macos-x86_64/teams-macos.dmg "release/rusty-teams-$ver-macos-x86_64.dmg" "macos-x86_64-dmg"
           shopt -s nullglob
           packages=(dist/teams-linux-packages/*)
           if (( ${#packages[@]} )); then

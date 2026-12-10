@@ -162,6 +162,18 @@ if [ -n "${MACOS_CODESIGN_IDENTITY:-}" ] && [ -n "${MACOS_NOTARY_PROFILE:-}" ]; 
   ditto -c -k --keepParent "$app" "$outputDirectory/teams-macos.zip"
 fi
 
+# Disk image: the .app next to an Applications shortcut, so it installs by drag and drop.
+dmg="$outputDirectory/teams-macos.dmg"
+stage="$(mktemp -d)"
+cp -R "$app" "$stage/"
+ln -s /Applications "$stage/Applications"
+rm -f "$dmg"
+hdiutil create -volname "Rusty Teams" -srcfolder "$stage" -ov -format UDZO "$dmg" >/dev/null
+rm -rf "$stage"
+if [ -n "${MACOS_CODESIGN_IDENTITY:-}" ]; then
+  codesign --force --timestamp --sign "$MACOS_CODESIGN_IDENTITY" "$dmg"
+fi
+
 file "$output"
 ls -la "$output" "$app/Contents/MacOS/$binary" \
-  "$outputDirectory/teams-macos.zip"
+  "$outputDirectory/teams-macos.zip" "$dmg"
