@@ -14,7 +14,7 @@ import urllib.parse
 
 STABLE_TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 NIGHTLY_TAG = re.compile(r"^v\d+\.\d+\.\d+-nightly\.\d{12}$")
-KEEP_NIGHTLIES = 7
+KEEP_NIGHTLIES = 30
 BUILD_WORKFLOW = "build.yml"
 
 

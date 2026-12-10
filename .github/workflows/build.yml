@@ -5,6 +5,7 @@
 name: Build
 
 # Builds run for tags (the release assets); pushes are tested in test.yml.
+# Every push to main gets a nightly tag (nightly.yml), so every commit ends up as a pre-release.
 # A `v*` tag also publishes a GitHub release; a tag with `-` (v0.2.0-rc.1) is a pre-release.
 # nightly.yml starts it with workflow_dispatch on a nightly tag.
 on:
@@ -190,9 +191,22 @@ jobs:
           path: target/release/teams.exe
 
   macos:
-    name: macOS
-    runs-on: macos-latest
+    name: macOS ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-latest
+            target: aarch64-apple-darwin
+          # Built natively on an Intel runner: libwebrtc and the ObjC code do not cross-compile.
+          - arch: x86_64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+    env:
+      MACOS_TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v6
 
@@ -200,17 +214,18 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          key: build
+          key: build-macos-${{ matrix.arch }}
 
-      # scripts/build-macos.sh builds the aarch64-apple-darwin binary and wraps
+      # scripts/build-macos.sh builds the MACOS_TARGET binary and wraps
       # it in a .app with the icon (README "Quick start"); it needs Xcode CLT only.
       - name: Build
         run: scripts/build-macos.sh crates/app teams
 
       - uses: actions/upload-artifact@v7
         with:
-          name: teams-macos
-          path: target/aarch64-apple-darwin/release/teams-macos.zip
+          name: teams-macos-${{ matrix.arch }}
+          path: target/${{ matrix.target }}/release/teams-macos.zip
+          if-no-files-found: error
 
   release:
     name: Release
@@ -296,7 +311,8 @@ jobs:
           fi
           take dist/teams-windows-amd64/teams.exe "release/rusty-teams-$ver-windows-amd64.exe" "windows-amd64"
           take dist/teams-windows-arm64/teams.exe "release/rusty-teams-$ver-windows-arm64.exe" "windows-arm64"
-          take dist/teams-macos/teams-macos.zip "release/rusty-teams-$ver-macos-arm64.zip" "macos"
+          take dist/teams-macos-arm64/teams-macos.zip "release/rusty-teams-$ver-macos-arm64.zip" "macos-arm64"
+          take dist/teams-macos-x86_64/teams-macos.zip "release/rusty-teams-$ver-macos-x86_64.zip" "macos-x86_64"
           shopt -s nullglob
           packages=(dist/teams-linux-packages/*)
           if (( ${#packages[@]} )); then
