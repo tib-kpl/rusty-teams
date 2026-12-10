@@ -690,6 +690,11 @@ agents:
     new_action: New action
     custom_agent: Custom agent
     unknown_agent: Unknown agent
+    show: Show
+    ask_extra_title: Ask for extra instructions
+    ask_extra_detail: Dialog before each run
+    resume_title: Resume interrupted runs
+    resume_detail: Continue running agents after the app restarts
   run:
     open_session: Open session
     log: Log
@@ -930,3 +935,7 @@ typing:
   tooltip_one: "%{name} is typing"
   tooltip_two: "%{first} and %{second} are typing"
   tooltip_many: Typing
+mcp:
+  out_of_date: Out of date - Update
+  search: Search
+  invalid_port: Enter a port from 1 to 65535. Nothing was saved.

@@ -1,5 +1,6 @@
 use std::rc::Rc;
 
+use crate::i18n::tr;
 use agents::{AgentBackend, Environment, OutputFormat};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::{ActiveTheme as _, h_flex, input::Textarea, v_flex};
@@ -371,7 +372,7 @@ impl AgentsSettings {
                             .cursor_pointer()
                             .text_size(px(13.))
                             .text_color(theme::red_soft())
-                            .child("Delete")
+                            .child(tr("common.delete"))
                             .on_click(move |_, _, cx| {
                                 delete_this.update(cx, |this, cx| this.delete_agent(cx))
                             }),
@@ -509,13 +510,13 @@ impl AgentsSettings {
                                 div()
                                     .text_size(px(14.))
                                     .font_weight(FontWeight::SEMIBOLD)
-                                    .child("Ask for extra instructions"),
+                                    .child(tr("agents.settings.ask_extra_title")),
                             )
                             .child(
                                 div()
                                     .text_size(px(12.))
                                     .text_color(theme::text_muted())
-                                    .child("Dialog before each run"),
+                                    .child(tr("agents.settings.ask_extra_detail")),
                             ),
                     )
                     .child(switch(ask))
@@ -539,7 +540,7 @@ impl AgentsSettings {
                             .cursor_pointer()
                             .text_size(px(13.))
                             .text_color(theme::red_soft())
-                            .child("Delete")
+                            .child(tr("common.delete"))
                             .on_click(move |_, _, cx| {
                                 delete_this.update(cx, |this, cx| this.delete_action(cx))
                             }),
@@ -565,13 +566,13 @@ pub(super) fn resume_toggle(resume: bool, settings: Entity<AgentsSettings>) -> S
                     div()
                         .text_size(px(14.))
                         .font_weight(FontWeight::SEMIBOLD)
-                        .child("Resume interrupted runs"),
+                        .child(tr("agents.settings.resume_title")),
                 )
                 .child(
                     div()
                         .text_size(px(12.))
                         .text_color(theme::text_muted())
-                        .child("Continue running agents after the app restarts"),
+                        .child(tr("agents.settings.resume_detail")),
                 ),
         )
         .child(switch(resume))

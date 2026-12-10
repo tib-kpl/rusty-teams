@@ -1,3 +1,4 @@
+use crate::i18n::tr;
 use std::collections::{BTreeSet, HashMap};
 use std::time::Duration;
 
@@ -159,7 +160,7 @@ fn install_detail(target: Target, state: Option<&InstallState>) -> AnyElement {
         return div()
             .text_size(px(12.))
             .text_color(theme::amber())
-            .child("Out of date - Update")
+            .child(tr("mcp.out_of_date"))
             .into_any_element();
     }
     if !state.installed_at.is_empty() {
@@ -216,7 +217,7 @@ impl McpView {
         port_input.update(cx, |input, cx| {
             input.set_value(port.to_string(), window, cx)
         });
-        let search_input = cx.new(|cx| InputState::new(window, cx).placeholder("Search"));
+        let search_input = cx.new(|cx| InputState::new(window, cx).placeholder(tr("mcp.search")));
         let mut subscriptions = vec![
             cx.subscribe_in(&port_input, window, Self::on_port_event),
             cx.subscribe_in(&search_input, window, |_, _, event, _, cx| {
@@ -596,7 +597,7 @@ impl McpView {
                         .pb(px(4.))
                         .text_size(px(12.))
                         .text_color(theme::red_soft())
-                        .child("Enter a port from 1 to 65535. Nothing was saved."),
+                        .child(tr("mcp.invalid_port")),
                 )
             })
             .when(running && self.wsl_unreachable, |tab| {

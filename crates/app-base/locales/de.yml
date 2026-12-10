@@ -690,6 +690,11 @@ agents:
     new_action: Neue Aktion
     custom_agent: Eigener Agent
     unknown_agent: Unbekannter Agent
+    show: Anzeigen
+    ask_extra_title: Nach zusätzlichen Anweisungen fragen
+    ask_extra_detail: Dialog vor jedem Lauf
+    resume_title: Unterbrochene Läufe fortsetzen
+    resume_detail: Agents nach dem Neustart der App weiter ausführen
   run:
     open_session: Sitzung öffnen
     log: Protokoll
@@ -930,3 +935,7 @@ typing:
   tooltip_one: "%{name} schreibt"
   tooltip_two: "%{first} und %{second} schreiben"
   tooltip_many: Schreiben gerade
+mcp:
+  out_of_date: Veraltet - Aktualisieren
+  search: Suchen
+  invalid_port: "Gib einen Port von 1 bis 65535 ein. Es wurde nichts gespeichert."

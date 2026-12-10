@@ -690,6 +690,11 @@ agents:
     new_action: Nouvelle action
     custom_agent: Agent personnalisé
     unknown_agent: Agent inconnu
+    show: Afficher
+    ask_extra_title: Demander des instructions supplémentaires
+    ask_extra_detail: Boîte de dialogue avant chaque exécution
+    resume_title: Reprendre les exécutions interrompues
+    resume_detail: Continuer à exécuter les agents après le redémarrage de l'application
   run:
     open_session: Ouvrir la session
     log: Journal
@@ -930,3 +935,7 @@ typing:
   tooltip_one: "%{name} est en train d'écrire"
   tooltip_two: "%{first} et %{second} sont en train d'écrire"
   tooltip_many: En train d'écrire
+mcp:
+  out_of_date: Obsolète - Mettre à jour
+  search: Rechercher
+  invalid_port: Saisissez un port de 1 à 65535. Rien n'a été enregistré.

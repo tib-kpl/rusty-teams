@@ -1,3 +1,4 @@
+use crate::i18n::tr;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::{h_flex, v_flex};
@@ -80,7 +81,7 @@ impl AgentsPanel {
                 .text_size(px(12.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme::accent_text())
-                .child("Show")
+                .child(tr("agents.settings.show"))
         };
         h_flex()
             .id(("agent-run-row", run.id as usize))
