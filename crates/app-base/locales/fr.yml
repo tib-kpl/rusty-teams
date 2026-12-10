@@ -4,6 +4,7 @@ meta:
 common:
   cancel: Annuler
   save: Enregistrer
+  upload: Téléverser
   close: Fermer
   delete: Supprimer
   ok: OK
@@ -32,6 +33,9 @@ notice:
   generic_detail: "Un problème est survenu : %{detail}"
   refused_org_no_sign_in: "%{name} demande une connexion que Rusty Teams ne peut pas encore afficher ici, votre organisation d'accueil est donc ouverte"
   refused_org: "La connexion à %{name} ne s'est pas terminée, votre organisation d'accueil est donc ouverte. Repassez sur %{name} pour réessayer."
+  personal_reaction_unavailable: "Pas encore disponible sur Teams Free personnel : réaction non envoyée"
+  personal_delete_unavailable: "Pas encore disponible sur Teams Free personnel : message non supprimé"
+  personal_reply_unavailable: "Pas encore disponible sur Teams Free personnel : seuls les messages de conversation simples peuvent être envoyés"
 settings:
   search:
     no_results: Aucun paramètre trouvé
@@ -48,6 +52,11 @@ settings:
     mcp: MCP
     help: Aide
     about: À propos
+  devices:
+    auto_gain: Ajuster automatiquement la sensibilité du micro
+    noise_suppression: Suppression du bruit
+    noise_suppression_detail: Supprime le bruit de fond de votre microphone
+    off_in_music_mode: Désactivé tant que le mode musique est actif
   help:
     caption_client: CLIENT
     caption_paths: CHEMINS
@@ -173,6 +182,8 @@ settings:
     weekend_detail: "Ce qu'Aujourd'hui affiche dans Semaine de travail lorsque aujourd'hui n'est pas un jour ouvré"
     weekend_next: Afficher la semaine suivante
     weekend_this: Afficher cette semaine
+    open_expanded: Ouvrir les détails de la réunion en vue complète
+    open_expanded_detail: Un clic sur une réunion saute la petite carte
     work_hours_not_saved: "Les heures de travail n'ont pas été enregistrées dans votre boîte aux lettres."
     connect_in_settings: Connectez Google dans Paramètres › Calendrier
     google_label: Google
@@ -191,6 +202,8 @@ settings:
     confirm_quit_in_call: Demander avant de quitter pendant un appel
     confirm_quit_in_call_detail: Demande avant que Quitter ou la fermeture de la fenêtre ne mette fin à un appel en cours
     confirm_quit_in_call_detail_macos: Demande avant que ⌘Q, Quitter dans la barre des menus ou la fermeture de la fenêtre ne mette fin à un appel en cours
+    ask_where_to_save: Toujours demander où enregistrer les fichiers
+    ask_where_to_save_detail: Affiche une boîte de dialogue d'enregistrement pour chaque fichier téléchargé. Désactivé, les fichiers vont dans votre dossier Téléchargements
     sign_in_browser: Navigateur de la session Teams
     sign_in_browser_detail: "Teams s'exécute dans un profil propre de ce navigateur, masqué après la connexion. Automatique prend votre navigateur par défaut s'il est basé sur Chromium ou Firefox. Le modifier redémarre l'application."
     sign_in_browser_automatic: Automatique
@@ -337,6 +350,16 @@ notify:
   video: Vidéo
   join: Rejoindre
   snooze: Reporter
+  reply_placeholder: Répondre ...
+  mention: Mention
+  new_count: "%{count} nouveau(x)"
+  hint_send: envoyer
+  hint_new_line: nouvelle ligne
+  hint_close: fermer
+  sent_to: Envoyé à %{name}
+  could_not_send: Envoi impossible
+  hide_all: Tout masquer
+  more_waiting: "%{count} de plus en attente"
 install:
   title: Installer Rusty Teams ?
   body: "Placer Rusty Teams dans %{folder} et l'ajouter au menu des applications ?"
@@ -484,6 +507,7 @@ calls:
     camera_on_first: "Allumez d'abord votre caméra"
     noise_suppression: Suppression du bruit
     music_mode: Mode musique
+    mic_level: Niveau du microphone
     push_to_talk: "Micro activé : relâchez Ctrl+Espace pour couper le son"
     hand_raised: Main levée
     hand_position: "Main %{position}"
@@ -557,6 +581,11 @@ calendar:
     entire_series: Toute la série
     join_link: Lien de participation
     tracking: Suivi
+    rsvp: Répondre
+    accepted_of: "%{accepted} sur %{total} ont accepté"
+    you_responded: Vous avez répondu « %{reply} »
+    more_people: et %{count} autres
+    attendees: Participants
     organizer: Organisateur
     required: Obligatoire
     optional: Facultatif
@@ -661,6 +690,13 @@ agents:
     new_action: Nouvelle action
     custom_agent: Agent personnalisé
     unknown_agent: Agent inconnu
+  run:
+    open_session: Ouvrir la session
+    log: Journal
+    failed: Échec
+    stopped: Arrêté
+    no_output: Aucune sortie
+    no_steps: Aucune étape pour l'instant
 auth:
   sign_in: Se connecter
   splash:
@@ -686,8 +722,17 @@ auth:
     personal_account_unsupported: "Les comptes Microsoft personnels ne sont pas encore pris en charge. Connectez-vous avec un compte professionnel ou scolaire. L'application vérifie à nouveau une fois par minute."
     live_unavailable: Mises à jour en direct indisponibles
     last_synced: "Dernière synchronisation %{time}"
+  email_prompt:
+    title: Se connecter à Teams
+    hint: Saisissez votre e-mail pour que l'application distingue un compte professionnel ou scolaire d'un compte personnel.
+    placeholder: Adresse e-mail
+    continue: Continuer
+    checking: Vérification…
 shell:
   settings_and_more: Paramètres et plus
+  search_hint: Rechercher des conversations, des personnes et des canaux
+  restart_to_update: Redémarrer pour mettre à jour
+  restarting: Redémarrage...
 status_menu:
   guest_org: "%{name} (Invité)"
   view_account: Afficher le compte
@@ -764,6 +809,11 @@ sidebar:
     mentions_empty: "Pas encore de mentions. Quand quelqu'un vous @mentionne, cela apparaît ici."
     drafts_empty: "Pas de brouillons. Les messages que vous commencez et n'envoyez pas apparaissent ici."
     saved_empty: "Aucun message enregistré. Utilisez Enregistrer le message dans le menu ... d'un message."
+  favorites: Favoris
+  other_chats: Autres conversations
+  empty_folder: Vide. Faites glisser des conversations ici.
+  message_deleted: Message supprimé
+  chat_message_deleted: Ce message a été supprimé
 shortcuts:
   title: Raccourcis clavier
   group:
@@ -802,3 +852,81 @@ regional:
     pl: Pologne
     se: Suède
     us: États-Unis
+text_viewer:
+  too_large: Ce fichier est trop volumineux pour être prévisualisé (plus de %{size}).
+  download: Télécharger
+  open_in_browser: Ouvrir dans le navigateur
+  cant_preview: Ce fichier ne peut pas être prévisualisé.
+  failed: "Impossible de charger le fichier : %{detail}"
+group_picture:
+  change_picture: Changer l'image
+  wrong_type: Choisissez une image PNG ou JPEG.
+  too_large: Choisissez une image de moins de 4 Mo.
+  unreadable: Cette image ne peut pas être utilisée. Choisissez-en une autre.
+  in_flight: L'image du groupe est en cours de modification. Réessayez dans un instant.
+translation:
+  translate: Traduire
+  never: "Ne jamais traduire : %{language}"
+  working: Traduction en cours...
+  failed: Impossible de traduire.
+  showing_original: Original affiché
+  translated_from: "Traduit depuis : %{language}"
+  translated: Traduit
+  see_translation: Voir la traduction
+  see_original: Voir l'original
+conversation:
+  tab:
+    posts: Publications
+    shared: Partagés
+    chat: Conversation
+    recap: Récapitulatif
+  details:
+    open_channel: Ouvrir les détails du canal
+    close_channel: Fermer les détails du canal
+    open_chat: Ouvrir les détails de la conversation
+    close_chat: Fermer les détails de la conversation
+    in_this_chat: Dans cette conversation
+    pinned: Épinglés
+    see_all: Tout afficher
+    see_all_pinned: Afficher toutes les publications épinglées
+    see_all_shared: Afficher tous les fichiers partagés
+    back: Retour
+    pinned_post: Publication épinglée
+  header:
+    back_to_channel: Retour au canal
+    conversation: Conversation
+    not_up_to_date: Pas à jour
+    loading_message: Chargement du message ...
+    taking_longer: Plus long que d'habitude ...
+    loading_messages: Chargement des messages ...
+  pin:
+    fallback: Message épinglé
+    unpin_for_everyone: Désépingler pour tout le monde
+    position: "%{position} sur %{total}"
+  deleted_tombstone: Ce message a été supprimé.
+  undo_delete: Annuler
+proposal:
+  send_and_allow: Envoyer et autoriser pendant
+  free_writing: "%{agent} écrit ici sans validation jusqu'à %{time}"
+  just_now: à l'instant
+  minutes_ago: il y a %{count} min
+  hours_ago: il y a %{count} h
+  days_ago: il y a %{count} j
+  proposes_post: "%{agent} propose une publication"
+  proposes_reply: "%{agent} propose une réponse"
+  outdated: "La réponse de %{agent} est obsolète : vous avez répondu à %{time}"
+  could_not_send: "Envoi impossible : %{reason}"
+  mentions: "Mentions : %{names}"
+  edit: Modifier
+  discard: Ignorer
+composer:
+  placeholder: Saisissez un message
+  message_to: Message à %{name}
+  reply_in_thread: Répondre dans le fil
+typing:
+  one_on_one: en train d'écrire...
+  named: "%{name} est en train d'écrire..."
+  many: "%{count} personnes sont en train d'écrire..."
+  tooltip_one: "%{name} est en train d'écrire"
+  tooltip_two: "%{first} et %{second} sont en train d'écrire"
+  tooltip_many: En train d'écrire
