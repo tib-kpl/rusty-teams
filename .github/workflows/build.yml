@@ -219,10 +219,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Cross-compiled on the Intel runner: GitHub's macOS arm64 runners often never
+          # start (no runner acquired), the Intel ones do.
           - arch: arm64
-            runner: macos-latest
+            runner: macos-15-intel
             target: aarch64-apple-darwin
-          # Built natively on an Intel runner: libwebrtc and the ObjC code do not cross-compile.
           - arch: x86_64
             runner: macos-15-intel
             target: x86_64-apple-darwin
