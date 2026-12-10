@@ -4,13 +4,11 @@
 # artifacts.
 name: Build
 
-# Builds run for tags (the release assets); pushes are tested in test.yml.
-# Every push to main gets a nightly tag (prerelease.yml), so every commit ends up as a pre-release.
-# A `v*` tag also publishes a GitHub release; a tag with `-` (v0.2.0-rc.1) is a pre-release.
-# prerelease.yml starts it with workflow_dispatch on a nightly tag.
+# Every push to main is built and published as a release tagged v<major>.<minor>.<run number>
+# (major.minor from the workspace version). Tests live in test.yml.
 on:
   push:
-    tags: ['*']
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +16,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -26,8 +24,23 @@ env:
   TEAMS_RELEASE_PUBLIC_KEY: ${{ vars.RELEASE_PUBLIC_KEY }}
 
 jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: tag
+        run: |
+          base="$(sed -n 's/^version = "\([0-9]*\.[0-9]*\)\..*/\1/p' Cargo.toml | head -1)"
+          test -n "$base"
+          echo "tag=v${base}.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
   linux:
     name: Linux
+    needs: [version]
     # The oldest supported Ubuntu LTS: the binary needs the glibc it was built
     # against, so building here lets it, the AppImage and the deb/rpm run on
     # glibc 2.35 and newer.
@@ -39,6 +52,7 @@ jobs:
     # (18 on ubuntu-24.04), so setup-linux installs clang 21 and these point every
     # compile and the final link at it.
     env:
+      TEAMS_RELEASE_TAG: ${{ needs.version.outputs.tag }}
       CC: clang-21
       CXX: clang++-21
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang-21
@@ -78,10 +92,10 @@ jobs:
           echo "$NFPM_SHA256  $RUNNER_TEMP/nfpm.deb" | sha256sum -c -
           sudo dpkg -i "$RUNNER_TEMP/nfpm.deb"
 
-      # A tag build carries the tag's version (v0.5.0-rc.1 -> 0.5.0~rc.1 in the deb).
+      # The build carries the release version (v0.8.12 -> 0.8.12 in the deb).
       - name: Package
         env:
-          RUSTY_TEAMS_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          RUSTY_TEAMS_VERSION: ${{ needs.version.outputs.tag }}
         run: packaging/linux/package.sh --skip-build --formats "appimage deb rpm"
 
       # deb, rpm, AppImage and its .zsync. Uploaded before Arch and Flatpak, so a
@@ -98,7 +112,7 @@ jobs:
         id: arch
         continue-on-error: true
         env:
-          RUSTY_TEAMS_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          RUSTY_TEAMS_VERSION: ${{ needs.version.outputs.tag }}
         run: packaging/linux/package.sh --skip-build --formats archlinux
 
       - uses: actions/upload-artifact@v7
@@ -113,7 +127,7 @@ jobs:
         id: flatpak
         continue-on-error: true
         env:
-          RUSTY_TEAMS_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          RUSTY_TEAMS_VERSION: ${{ needs.version.outputs.tag }}
         run: |
           # 22.04's flatpak-builder 1.2 still calls appstream-compose, which the 26.08 SDK dropped.
           sudo add-apt-repository -y ppa:flatpak/stable
@@ -136,8 +150,11 @@ jobs:
 
   windows:
     name: Windows
+    needs: [version]
     runs-on: windows-latest
     timeout-minutes: 90
+    env:
+      TEAMS_RELEASE_TAG: ${{ needs.version.outputs.tag }}
     defaults:
       run:
         shell: bash
@@ -165,8 +182,11 @@ jobs:
 
   windows-arm:
     name: Windows ARM64
+    needs: [version]
     runs-on: windows-11-arm
     timeout-minutes: 90
+    env:
+      TEAMS_RELEASE_TAG: ${{ needs.version.outputs.tag }}
     defaults:
       run:
         shell: bash
@@ -192,6 +212,7 @@ jobs:
 
   macos:
     name: macOS ${{ matrix.arch }}
+    needs: [version]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
@@ -207,6 +228,7 @@ jobs:
             target: x86_64-apple-darwin
     env:
       MACOS_TARGET: ${{ matrix.target }}
+      TEAMS_RELEASE_TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v6
 
@@ -231,10 +253,10 @@ jobs:
 
   release:
     name: Release
-    needs: [linux, windows, windows-arm, macos]
+    needs: [version, linux, windows, windows-arm, macos]
     # A failed platform must not hide the artifacts the other jobs already uploaded.
     # The job stays red afterwards when an expected asset is missing.
-    if: always() && !cancelled() && startsWith(github.ref, 'refs/tags/v')
+    if: always() && !cancelled() && needs.version.result == 'success' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -248,39 +270,20 @@ jobs:
         with:
           path: dist
 
-      # Highlights from the body of the chore(release) commit, then git-cliff's list
-      # of every feat and fix since the previous release (cliff.toml).
+      # Light notes: the commit subjects since the previous release, newest first.
       - name: Release notes
         env:
-          TAG: ${{ github.ref_name }}
-          GITHUB_TOKEN: ${{ github.token }}
-          GIT_CLIFF_VERSION: 2.14.2
-          GIT_CLIFF_SHA256: 24f397c733add5390fdceee3a2088588ab0d5f944ce00d34cb7029b888cf2db4
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           set -euo pipefail
-          archive="git-cliff-$GIT_CLIFF_VERSION-x86_64-unknown-linux-gnu.tar.gz"
-          curl -fsSL -o "$RUNNER_TEMP/$archive" \
-            "https://github.com/orhun/git-cliff/releases/download/v$GIT_CLIFF_VERSION/$archive" &&
-            echo "$GIT_CLIFF_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c - &&
-            tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" || true
-          cliff="$RUNNER_TEMP/git-cliff-$GIT_CLIFF_VERSION/git-cliff"
-          highlights="$(git log -1 --format=%b "$TAG" | grep -v -e '^Co-Authored-By:' -e 'Workspace version' | sed '/./,$!d' || true)"
-          # Notes must never block publishing the assets.
-          if ! {
-            # cliff.toml's tag_pattern skips nightly tags: a nightly lists everything since the last release.
-            if [[ "$TAG" == *-nightly.* ]]; then
-              printf 'Nightly build of main at %s. Not a release.\n\n' "$(git rev-parse --short "$TAG")"
-              "$cliff" --config cliff.toml --unreleased --strip all
-            elif [[ -n "${highlights//[[:space:]]/}" ]]; then
-              printf '## Highlights\n\n%s\n\n<details>\n<summary>All changes</summary>\n\n' "$highlights"
-              "$cliff" --config cliff.toml --current --strip all
-              printf '\n</details>\n'
-            else
-              "$cliff" --config cliff.toml --current --strip all
-            fi
-          } > "$RUNNER_TEMP/notes.md"; then
-            echo "Release notes could not be generated, see the commits since the previous tag." > "$RUNNER_TEMP/notes.md"
-          fi
+          previous="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -v -e '-' | grep -vx "$TAG" | head -1 || true)"
+          range="${previous:+$previous..}HEAD"
+          total="$(git rev-list --count --no-merges "$range")"
+          {
+            git log --no-merges --max-count=15 --format='- %s' "$range"
+            if (( total > 15 )); then echo "- and $((total - 15)) more"; fi
+          } > "$RUNNER_TEMP/notes.md"
+          [[ -s "$RUNNER_TEMP/notes.md" ]] || echo "Rebuild of $(git rev-parse --short HEAD)." > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
 
       # Artifacts drop the executable bit, the tarball restores it.
@@ -288,7 +291,7 @@ jobs:
       - name: Package
         id: package
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           set -euo pipefail
           ver="${TAG#v}"
@@ -379,7 +382,11 @@ jobs:
         with:
           files: release/*
           body_path: ${{ runner.temp }}/notes.md
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          prerelease: false
+          make_latest: true
 
       - name: Fail when an asset is missing
         if: always() && !cancelled() && steps.package.outputs.complete != 'true'

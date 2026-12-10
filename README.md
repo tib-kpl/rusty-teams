@@ -132,7 +132,7 @@ The remaining gaps are planned, see [ROADMAP.md](ROADMAP.md).
 
 Download the build for your platform from [Releases](https://github.com/danieldaeschle/rusty-teams/releases) and sign in with your work account.
 
-Every commit on `main` is built and published as a pre-release (the newest 30 are kept), for Linux, Windows and macOS (Apple Silicon and Intel). These are pre-releases tagged `v<next version>-nightly.<date>`. A nightly updates to newer nightlies and then to the next release; a release build never offers nightlies.
+Every commit on `main` is built and published as a release (Linux, Windows, macOS Apple Silicon and Intel), tagged `v<major>.<minor>.<build number>` with a short list of the commits it contains. The app updates itself to the newest release.
 
 Or build it yourself:
 
